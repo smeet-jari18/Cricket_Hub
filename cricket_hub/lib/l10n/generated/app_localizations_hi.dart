@@ -527,6 +527,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get add_photo => 'फ़ोटो जोड़ें';
 
   @override
+  String get change_photo => 'फ़ोटो बदलें';
+
+  @override
+  String get enter_a_phone_number => 'फ़ोन नंबर डालें';
+
+  @override
+  String get enter_your_name => 'अपना नाम डालें';
+
+  @override
+  String get profile_submitted =>
+      'प्रोफ़ाइल जमा हो गई — एडमिन इसे सत्यापित करेगा।';
+
+  @override
+  String get profile_submitted_photo_failed =>
+      'प्रोफ़ाइल जमा हो गई, लेकिन फ़ोटो अपलोड नहीं हो सकी।';
+
+  @override
+  String get submit_for_verification => 'सत्यापन के लिए भेजें';
+
+  @override
+  String get submitting => 'भेजा जा रहा है…';
+
+  @override
+  String get continue_to_toss => 'टॉस पर जाएँ';
+
+  @override
+  String get no_teams_available => 'कोई टीम उपलब्ध नहीं';
+
+  @override
+  String get preparing_match => 'मैच तैयार हो रहा है…';
+
+  @override
+  String get select_a_team => 'टीम चुनें';
+
+  @override
   String get add_to_calendar => 'कैलेंडर में जोड़ें';
 
   @override
@@ -1052,6 +1087,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get over_complete_next_bowler => 'ओवर पूरा! अगला गेंदबाज़';
 
   @override
+  String overNumberLabel(int number) {
+    return 'ओवर $number';
+  }
+
+  @override
   String get overs_per_match => 'प्रति मैच ओवर';
 
   @override
@@ -1242,7 +1282,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get teams => 'टीमें';
 
   @override
-  String get this_over => 'यह ओवर';
+  String this_over_number(int number) {
+    return 'यह ओवर ($number)';
+  }
 
   @override
   String get today => 'आज';

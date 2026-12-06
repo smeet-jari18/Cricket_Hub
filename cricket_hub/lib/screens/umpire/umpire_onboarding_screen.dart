@@ -140,8 +140,8 @@ class _UmpireOnboardingScreenState extends State<UmpireOnboardingScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(photoFailed
-              ? 'Profile submitted, but the photo could not be uploaded.'
-              : 'Profile submitted — an admin will verify it.'),
+              ? l10n.profile_submitted_photo_failed
+              : l10n.profile_submitted),
         ),
       );
     } catch (e) {
@@ -173,16 +173,18 @@ class _UmpireOnboardingScreenState extends State<UmpireOnboardingScreen> {
               controller: _name,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(labelText: l10n.full_name),
-              validator: (v) =>
-                  (v == null || v.trim().length < 3) ? 'Enter your name' : null,
+              validator: (v) => (v == null || v.trim().length < 3)
+                  ? l10n.enter_your_name
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _phone,
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(labelText: l10n.phone_number),
-              validator: (v) =>
-                  (v == null || v.trim().length < 10) ? 'Enter a phone' : null,
+              validator: (v) => (v == null || v.trim().length < 10)
+                  ? l10n.enter_a_phone_number
+                  : null,
             ),
             const SizedBox(height: 12),
             InputDecorator(
@@ -263,17 +265,26 @@ class _UmpireOnboardingScreenState extends State<UmpireOnboardingScreen> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _pickPhoto,
-                  icon: const Icon(Icons.add_a_photo_outlined, size: 18),
-                  label: Text(_photo == null ? 'Add photo' : 'Change photo'),
+                // Expanded is load-bearing, not cosmetic: the theme gives
+                // OutlinedButton `minimumSize: Size.fromHeight(52)`, i.e. an
+                // infinite minimum width. A Row hands its children unbounded
+                // width, so a bare button here aborts layout with
+                // "BoxConstraints forces an infinite width" and the screen
+                // paints nothing — the white screen on a tall phone. See
+                // tools/check_button_rows.py.
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _busy ? null : _pickPhoto,
+                    icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                    label: Text(_photo == null ? l10n.add_photo : l10n.change_photo),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _busy ? null : _submit,
-              child: Text(_busy ? 'Submitting…' : 'Submit for verification'),
+              child: Text(_busy ? l10n.submitting : l10n.submit_for_verification),
             ),
           ],
         ),

@@ -11,6 +11,7 @@ import '../../services/team_service.dart';
 import '../team/create_team_screen.dart';
 import 'toss_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../widgets/team_dropdown.dart';
 
 /// Team and match-format setup before the toss.
 class CreateMatchScreen extends StatefulWidget {
@@ -23,8 +24,12 @@ class CreateMatchScreen extends StatefulWidget {
 }
 
 class _CreateMatchScreenState extends State<CreateMatchScreen> {
-  Team? _teamA;
-  Team? _teamB;
+  // Ids, not `Team` objects. A Team has no `==`, and the teams stream re-emits
+  // new instances on every snapshot; holding an object here is what produced
+  // "There should be exactly one item with [DropdownButton]'s value". See
+  // lib/widgets/team_dropdown.dart for the full story.
+  String? _teamAId;
+  String? _teamBId;
   int _overs = AppConstants.defaultOvers;
   bool _saving = false;
 
@@ -40,6 +45,10 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
         stream: teamService.teamsStream(),
         builder: (context, snapshot) {
           final teams = snapshot.data ?? const <Team>[];
+          // Resolved from the *current* list every frame, so a deleted team
+          // disables the button instead of leaving a dangling selection.
+          final teamA = TeamDropdown.resolve(teams, _teamAId);
+          final teamB = TeamDropdown.resolve(teams, _teamBId);
           if (snapshot.hasError) {
             return Center(
               child: Padding(
@@ -102,20 +111,20 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                           children: [
                             _StepLabel(number: '01', label: l10n.choose_the_sides),
                             const SizedBox(height: 16),
-                            _TeamPicker(
+                            TeamDropdown(
                               label: l10n.batting_side_a,
                               teams: teams,
-                              selected: _teamA,
-                              exclude: _teamB,
-                              onChanged: (team) => setState(() => _teamA = team),
+                              selectedId: _teamAId,
+                              excludeId: _teamBId,
+                              onChanged: (id) => setState(() => _teamAId = id),
                             ),
                             const SizedBox(height: 14),
-                            _TeamPicker(
+                            TeamDropdown(
                               label: l10n.bowling_side_b,
                               teams: teams,
-                              selected: _teamB,
-                              exclude: _teamA,
-                              onChanged: (team) => setState(() => _teamB = team),
+                              selectedId: _teamBId,
+                              excludeId: _teamAId,
+                              onChanged: (id) => setState(() => _teamBId = id),
                             ),
                             if (teams.isEmpty) ...[
                               const SizedBox(height: 14),
@@ -221,9 +230,10 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                     ),
                     const SizedBox(height: 20),
                     ElevatedButton.icon(
-                      onPressed: (_teamA == null || _teamB == null || _saving)
-                          ? null
-                          : () => _createMatch(context, auth),
+                      onPressed:
+                          (teamA == null || teamB == null || _saving)
+                              ? null
+                              : () => _createMatch(context, auth, teamA, teamB),
                       icon: _saving
                           ? const SizedBox(
                               height: 18,
@@ -234,7 +244,9 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                               ),
                             )
                           : const Icon(Icons.arrow_forward_rounded),
-                      label: Text(_saving ? 'Preparing match…' : 'Continue to toss'),
+                      label: Text(
+                          _saving ? l10n.preparing_match : l10n.continue_to_toss,
+                        ),
                     ),
                   ],
                 ),
@@ -246,17 +258,26 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
     );
   }
 
-  Future<void> _createMatch(BuildContext context, AuthProvider auth) async {
+  Future<void> _createMatch(
+    BuildContext context,
+    AuthProvider auth,
+    Team teamA,
+    Team teamB,
+  ) async {
     final l10n = AppLocalizations.of(context);
+    // Belt and braces: the button is already disabled in this state, and the
+    // pickers cannot offer the same team twice — but a match between one team
+    // and itself must never reach Firestore.
+    if (teamA.id == teamB.id) return;
     setState(() => _saving = true);
 
     final match = CricketMatch(
       id: '',
       status: 'scheduled',
-      teamAId: _teamA!.id,
-      teamBId: _teamB!.id,
-      teamAName: _teamA!.teamName,
-      teamBName: _teamB!.teamName,
+      teamAId: teamA.id,
+      teamBId: teamB.id,
+      teamAName: teamA.teamName,
+      teamBName: teamB.teamName,
       totalOvers: _overs,
       scorerUid: auth.firebaseUser!.uid,
       scorerName: auth.appUser?.displayName ?? '',
@@ -318,57 +339,3 @@ class _StepLabel extends StatelessWidget {
   }
 }
 
-class _TeamPicker extends StatelessWidget {
-  final String label;
-  final List<Team> teams;
-  final Team? selected;
-  final Team? exclude;
-  final ValueChanged<Team> onChanged;
-
-  const _TeamPicker({
-    required this.label,
-    required this.teams,
-    required this.selected,
-    required this.exclude,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final available = teams.where((team) => team.id != exclude?.id).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context)
-              .textTheme
-              .labelLarge
-              ?.copyWith(color: AppTheme.textSecondary),
-        ),
-        const SizedBox(height: 7),
-        DropdownButtonFormField<Team>(
-          initialValue: selected,
-          isExpanded: true,
-          hint: Text(available.isEmpty ? 'No teams available' : 'Select a team'),
-          items: available
-              .map(
-                (team) => DropdownMenuItem<Team>(
-                  value: team,
-                  child: Text(
-                    '${team.teamName} · ${team.city}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              )
-              .toList(),
-          onChanged: (team) {
-            if (team != null) onChanged(team);
-          },
-        ),
-      ],
-    );
-  }
-}

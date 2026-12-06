@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +15,7 @@ import '../owner/owner_dashboard.dart';
 import '../settings/language_screen.dart';
 import '../umpire/umpire_dashboard.dart';
 import '../umpire/umpire_list_screen.dart';
+import '../../core/build_info.dart';
 
 /// Player profile, account options and phase roadmap.
 ///
@@ -240,6 +242,20 @@ class MenuScreen extends StatelessWidget {
                 .bodySmall
                 ?.copyWith(color: AppTheme.textSecondary),
           ),
+          // Debug builds only. Answers "is my phone actually running the new
+          // fix?" without a debugger — see lib/core/build_info.dart.
+          if (kDebugMode) ...[
+            const SizedBox(height: 6),
+            Text(
+              kBuildStampLine,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.textSecondary,
+                    fontSize: 10,
+                    letterSpacing: 0.2,
+                  ),
+            ),
+          ],
         ],
       ),
     );

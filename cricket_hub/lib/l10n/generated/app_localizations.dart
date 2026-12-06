@@ -1096,6 +1096,72 @@ abstract class AppLocalizations {
   /// **'Add photo'**
   String get add_photo;
 
+  /// No description provided for @change_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get change_photo;
+
+  /// No description provided for @enter_a_phone_number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number'**
+  String get enter_a_phone_number;
+
+  /// No description provided for @enter_your_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get enter_your_name;
+
+  /// No description provided for @profile_submitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile submitted — an admin will verify it.'**
+  String get profile_submitted;
+
+  /// No description provided for @profile_submitted_photo_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile submitted, but the photo could not be uploaded.'**
+  String get profile_submitted_photo_failed;
+
+  /// No description provided for @submit_for_verification.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for verification'**
+  String get submit_for_verification;
+
+  /// No description provided for @submitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get submitting;
+
+  /// No description provided for @continue_to_toss.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to toss'**
+  String get continue_to_toss;
+
+  /// No description provided for @no_teams_available.
+  ///
+  /// In en, this message translates to:
+  /// **'No teams available'**
+  String get no_teams_available;
+
+  /// No description provided for @preparing_match.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing match…'**
+  String get preparing_match;
+
+  /// No description provided for @select_a_team.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a team'**
+  String get select_a_team;
+
   /// No description provided for @add_to_calendar.
   ///
   /// In en, this message translates to:
@@ -2092,6 +2158,12 @@ abstract class AppLocalizations {
   /// **'Over complete! Next bowler'**
   String get over_complete_next_bowler;
 
+  /// No description provided for @overNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'OVER {number}'**
+  String overNumberLabel(int number);
+
   /// No description provided for @overs_per_match.
   ///
   /// In en, this message translates to:
@@ -2464,11 +2536,11 @@ abstract class AppLocalizations {
   /// **'TEAMS'**
   String get teams;
 
-  /// No description provided for @this_over.
+  /// No description provided for @this_over_number.
   ///
   /// In en, this message translates to:
-  /// **'THIS OVER'**
-  String get this_over;
+  /// **'THIS OVER ({number})'**
+  String this_over_number(int number);
 
   /// No description provided for @today.
   ///

@@ -9,6 +9,7 @@ import '../../models/match_model.dart';
 import '../../providers/scoring_engine.dart';
 import '../../providers/scoring_provider.dart';
 import '../../services/match_service.dart';
+import '../../widgets/over_strip.dart';
 import '../../widgets/score_button.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -689,38 +690,8 @@ class _ContextBlock extends StatelessWidget {
               onStrike: false,
             ),
             const SizedBox(height: 5),
-            Row(
-              children: [
-                Text(
-                  l10n.this_over,
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.55,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Row(
-                    children: s.thisOverBalls.isEmpty
-                        ? [
-                            Text(l10n.ready_to_bowl,
-                                style: const TextStyle(
-                                    color: AppTheme.textSecondary,
-                                    fontSize: 10)),
-                          ]
-                        : s.thisOverBalls
-                            .take(6)
-                            .map((ball) => Padding(
-                                  padding: const EdgeInsets.only(right: 4),
-                                  child: _ScoreBallChip(token: ball),
-                                ))
-                            .toList(),
-                  ),
-                ),
-              ],
-            ),
+            // THIS OVER / OVER n — see lib/widgets/over_strip.dart.
+            OverStrip(state: s),
             const SizedBox(height: 5),
             Row(
               children: [
@@ -822,49 +793,3 @@ class _BatterLine extends StatelessWidget {
   }
 }
 
-class _ScoreBallChip extends StatelessWidget {
-  final String token;
-
-  const _ScoreBallChip({required this.token});
-
-  @override
-  Widget build(BuildContext context) {
-    final isWicket = token.toUpperCase() == 'W';
-    final isFour = token == '4';
-    final isSix = token == '6';
-    final isExtra = token.toUpperCase() == 'WD' || token.toUpperCase() == 'NB';
-    final background = isWicket
-        ? AppTheme.danger
-        : isFour
-            ? AppTheme.boundaryFour
-            : isSix
-                ? AppTheme.boundarySix
-                : isExtra
-                    ? AppTheme.accentContainer
-                    : token == '0' || token == '.'
-                        ? AppTheme.surfaceSoft
-                        : AppTheme.primaryContainer;
-    final foreground = isWicket || isSix
-        ? Colors.white
-        : isFour
-            ? AppTheme.textPrimary
-            : isExtra
-                ? AppTheme.accentText
-                : AppTheme.primary;
-
-    return Container(
-      width: 22,
-      height: 22,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      child: Text(
-        token,
-        style: TextStyle(
-          color: foreground,
-          fontSize: token.length > 1 ? 7 : 9,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-}

@@ -539,6 +539,41 @@ class AppLocalizationsTa extends AppLocalizations {
   String get add_photo => 'புகைப்படம் சேர்';
 
   @override
+  String get change_photo => 'புகைப்படத்தை மாற்று';
+
+  @override
+  String get enter_a_phone_number => 'ஃபோன் எண்ணை உள்ளிடவும்';
+
+  @override
+  String get enter_your_name => 'உங்கள் பெயரை உள்ளிடவும்';
+
+  @override
+  String get profile_submitted =>
+      'சுயவிவரம் சமர்ப்பிக்கப்பட்டது — நிர்வாகி சரிபார்ப்பார்.';
+
+  @override
+  String get profile_submitted_photo_failed =>
+      'சுயவிவரம் சமர்ப்பிக்கப்பட்டது, ஆனால் புகைப்படத்தைப் பதிவேற்ற முடியவில்லை.';
+
+  @override
+  String get submit_for_verification => 'சரிபார்ப்புக்கு அனுப்பு';
+
+  @override
+  String get submitting => 'சமர்ப்பிக்கப்படுகிறது…';
+
+  @override
+  String get continue_to_toss => 'டாஸுக்குச் செல்';
+
+  @override
+  String get no_teams_available => 'அணிகள் எதுவும் இல்லை';
+
+  @override
+  String get preparing_match => 'ஆட்டம் தயாராகிறது…';
+
+  @override
+  String get select_a_team => 'அணியைத் தேர்ந்தெடு';
+
+  @override
   String get add_to_calendar => 'நாட்காட்டியில் சேர்';
 
   @override
@@ -1072,6 +1107,11 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஓவர் முடிந்தது! அடுத்த பந்துவீச்சாளர்';
 
   @override
+  String overNumberLabel(int number) {
+    return 'ஓவர் $number';
+  }
+
+  @override
   String get overs_per_match => 'ஒரு ஆட்டத்திற்கு ஓவர்கள்';
 
   @override
@@ -1264,7 +1304,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get teams => 'அணிகள்';
 
   @override
-  String get this_over => 'இந்த ஓவர்';
+  String this_over_number(int number) {
+    return 'இந்த ஓவர் ($number)';
+  }
 
   @override
   String get today => 'இன்று';

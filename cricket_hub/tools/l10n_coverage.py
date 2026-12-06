@@ -83,7 +83,58 @@ def has_words(literal: str) -> bool:
     # `$runs/$wickets` is a bare value too — drop the shorthand interpolations.
     return bool(re.search(r"[A-Za-z]{2,}", re.sub(r"\$[A-Za-z_]\w*", "", "".join(stripped))))
 
-def scan() -> list[dict]:
+
+# --------------------------------------------------------------------------
+# --strict: the same question, asked about *every* literal inside Text(...),
+# not only a literal that is the first thing after the paren.
+#
+# Why this exists: the original pattern only matched `Text('…')` and
+# `label: '…'`. A ternary — `Text(busy ? 'Saving…' : 'Save')` — slipped
+# through, and so did a validator returning `? 'Enter your name' : null`.
+# That blind spot hid real English on the umpire onboarding screen until a
+# device showed a blank page. `--strict` closes it without changing what
+# `--gate` (and its exit code) means, until the backlog below is cleared.
+# --------------------------------------------------------------------------
+
+def _match_paren(src: str, open_idx: int) -> int:
+    depth, i = 0, open_idx
+    quote: str | None = None
+    while i < len(src):
+        c = src[i]
+        if quote:
+            if c == "\\":
+                i += 2
+                continue
+            if c == quote:
+                quote = None
+        elif c in "'\"":
+            quote = c
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def text_call_literals(source: str) -> list[str]:
+    """Every translatable literal inside a `Text(...)` call."""
+    found: list[str] = []
+    for m in re.finditer(r"\bText\(", source):
+        end = _match_paren(source, m.end() - 1)
+        if end < 0:
+            continue
+        for lm in re.finditer(r"'([^'\n]{2,})'", source[m.end():end]):
+            value = lm.group(1)
+            if SKIP_VALUES.match(value) or value in ALLOWLIST or not has_words(value):
+                continue
+            found.append(value)
+    return found
+
+
+def scan(strict: bool = False) -> list[dict]:
     rows = []
     for path in sorted(LIB.rglob("*.dart")):
         rel = path.relative_to(ROOT).as_posix()
@@ -100,11 +151,22 @@ def scan() -> list[dict]:
             and has_words(value)
             and value not in ALLOWLIST
         ]
+        extras: list[str] = []
+        if strict:
+            from collections import Counter
+
+            have = Counter(literals)
+            for value in text_call_literals(source):
+                if have[value] > 0:
+                    have[value] -= 1  # already counted by the strict pattern
+                else:
+                    extras.append(value)
         migrated = "AppLocalizations" in source
         rows.append(
             {
                 "path": rel,
                 "literals": literals,
+                "extras": extras,
                 "migrated": migrated,
                 "lines": source.count("\n") + 1,
             }
@@ -116,13 +178,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="l10n coverage report")
     parser.add_argument("--files", action="store_true", help="per-file table")
     parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="also count literals hidden inside Text(...) ternaries",
+    )
+    parser.add_argument(
         "--gate",
         action="store_true",
         help="exit 1 if a migrated file still has English literals",
     )
     args = parser.parse_args()
 
-    rows = scan()
+    rows = scan(strict=args.strict)
     total_literals = sum(len(r["literals"]) for r in rows)
     migrated = [r for r in rows if r["migrated"]]
     migrated_clean = [r for r in migrated if not r["literals"]]
@@ -149,6 +216,16 @@ def main() -> int:
     for row in migrated:
         mark = "clean" if not row["literals"] else f"{len(row['literals'])} left"
         print(f"    {row['path']:<62} {mark}")
+
+    if args.strict:
+        extra_rows = [r for r in rows if r["extras"]]
+        extra_total = sum(len(r["extras"]) for r in extra_rows)
+        print(f"\n  STRICT — literals inside Text(...) that the normal scan "
+              f"cannot see:\n    files affected : {len(extra_rows)}"
+              f"\n    literals       : {extra_total}")
+        for row in sorted(extra_rows, key=lambda r: -len(r["extras"]))[:25]:
+            sample = ", ".join(f'"{v}"' for v in row["extras"][:3])
+            print(f"    {len(row['extras']):>4}  {row['path']}  ({sample})")
 
     if args.files:
         print("\n  Worst offenders (by remaining text literals):")

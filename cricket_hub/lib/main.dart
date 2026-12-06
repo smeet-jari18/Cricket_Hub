@@ -66,6 +66,7 @@ import 'services/review_service.dart';
 import 'services/team_service.dart';
 import 'services/tournament_service.dart';
 import 'services/umpire_service.dart';
+import 'core/build_info.dart';
 
 /// ================================================
 /// CricketHub — Phase 1 + Phase 2 + Phase 3
@@ -101,6 +102,7 @@ Future<void> _connectEmulators() async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  debugPrint('CricketHub $kBuildStampLine');
 
   // Firebase init must never kill the app.
   //

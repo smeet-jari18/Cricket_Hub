@@ -528,6 +528,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add_photo => 'Add photo';
 
   @override
+  String get change_photo => 'Change photo';
+
+  @override
+  String get enter_a_phone_number => 'Enter a phone number';
+
+  @override
+  String get enter_your_name => 'Enter your name';
+
+  @override
+  String get profile_submitted =>
+      'Profile submitted — an admin will verify it.';
+
+  @override
+  String get profile_submitted_photo_failed =>
+      'Profile submitted, but the photo could not be uploaded.';
+
+  @override
+  String get submit_for_verification => 'Submit for verification';
+
+  @override
+  String get submitting => 'Submitting…';
+
+  @override
+  String get continue_to_toss => 'Continue to toss';
+
+  @override
+  String get no_teams_available => 'No teams available';
+
+  @override
+  String get preparing_match => 'Preparing match…';
+
+  @override
+  String get select_a_team => 'Select a team';
+
+  @override
   String get add_to_calendar => 'Add to calendar';
 
   @override
@@ -1053,6 +1088,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get over_complete_next_bowler => 'Over complete! Next bowler';
 
   @override
+  String overNumberLabel(int number) {
+    return 'OVER $number';
+  }
+
+  @override
   String get overs_per_match => 'Overs per match';
 
   @override
@@ -1243,7 +1283,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teams => 'TEAMS';
 
   @override
-  String get this_over => 'THIS OVER';
+  String this_over_number(int number) {
+    return 'THIS OVER ($number)';
+  }
 
   @override
   String get today => 'TODAY';

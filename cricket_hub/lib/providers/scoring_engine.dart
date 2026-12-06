@@ -118,7 +118,19 @@ class ScoringState {
   final String nonStriker;
   final String currentBowler;
 
-  final List<String> thisOverBalls; // display tokens: "1","4","WD","W"
+  /// Tokens of the over currently being bowled: "0".."6", "WD", "NB4", "B2",
+  /// "LB1", "W". Cleared the moment the over ends — it is *this* over, not the
+  /// innings. (It used to only ever grow, so after over 1 the strip froze on
+  /// the innings' first six deliveries.)
+  final List<String> thisOverBalls;
+
+  /// Tokens of the over that just finished, kept so the scorer can still read
+  /// it while choosing the next bowler / batter. Cleared by the first delivery
+  /// of the next over.
+  final List<String> lastOverBalls;
+
+  /// Number of the over in [lastOverBalls] (1-based), used for the label.
+  final int lastOverNumber;
   final int nextSequence; // running ball id (ball_001, ball_002 ...)
 
   final bool pendingNewBatsman; // wicket just fell -> pick next batter
@@ -143,6 +155,8 @@ class ScoringState {
     this.nonStriker = '',
     this.currentBowler = '',
     this.thisOverBalls = const [],
+    this.lastOverBalls = const [],
+    this.lastOverNumber = 0,
     this.nextSequence = 1,
     this.pendingNewBatsman = false,
     this.pendingNewBowler = false,
@@ -178,6 +192,23 @@ class ScoringState {
   /// Innings is finished?
   bool get isInningsComplete => isAllOut || isOversDone || isTargetChased;
 
+  /// The strip the header shows, oldest ball first.
+  ///
+  /// While the over is in progress that is [thisOverBalls]. Between overs the
+  /// current over is empty, so the just-finished over is shown instead — the
+  /// 6th ball does not vanish the instant it is scored.
+  List<String> get visibleOverBalls =>
+      thisOverBalls.isNotEmpty ? thisOverBalls : lastOverBalls;
+
+  /// True when [visibleOverBalls] is the completed over, not the live one.
+  bool get showingCompletedOver =>
+      thisOverBalls.isEmpty && lastOverBalls.isNotEmpty;
+
+  /// 1-based number of the over that [visibleOverBalls] belongs to.
+  int get visibleOverNumber => showingCompletedOver
+      ? lastOverNumber
+      : completedOvers + 1;
+
   /// True while the scorer must handle a dialog (new batter / bowler).
   bool get needsAttention => pendingNewBatsman || pendingNewBowler;
 
@@ -201,6 +232,8 @@ class ScoringState {
     String? nonStriker,
     String? currentBowler,
     List<String>? thisOverBalls,
+    List<String>? lastOverBalls,
+    int? lastOverNumber,
     int? nextSequence,
     bool? pendingNewBatsman,
     bool? pendingNewBowler,
@@ -224,6 +257,8 @@ class ScoringState {
       nonStriker: nonStriker ?? this.nonStriker,
       currentBowler: currentBowler ?? this.currentBowler,
       thisOverBalls: thisOverBalls ?? List.of(this.thisOverBalls),
+      lastOverBalls: lastOverBalls ?? List.of(this.lastOverBalls),
+      lastOverNumber: lastOverNumber ?? this.lastOverNumber,
       nextSequence: nextSequence ?? this.nextSequence,
       pendingNewBatsman: pendingNewBatsman ?? this.pendingNewBatsman,
       pendingNewBowler: pendingNewBowler ?? this.pendingNewBowler,
@@ -561,10 +596,18 @@ class ScoringEngine extends ChangeNotifier {
 
     if (next.ballsThisOver + 1 >= 6) {
       // OVER COMPLETE
+      //
+      // The six balls just bowled become `lastOverBalls` and this over starts
+      // empty. Without this the header kept appending forever and "THIS OVER"
+      // kept showing the innings' first six deliveries.
+      final finishedOver = List<String>.of(next.thisOverBalls);
       next = _rotated(next.copyWith(
         ballsThisOver: 0,
         completedOvers: next.completedOvers + 1,
         overJustEnded: true,
+        thisOverBalls: const [],
+        lastOverBalls: finishedOver,
+        lastOverNumber: next.completedOvers + 1,
       ));
       if (allowBowlerChangePrompt && !next.isInningsComplete) {
         next = next.copyWith(pendingNewBowler: true);

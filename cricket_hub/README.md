@@ -17,6 +17,24 @@ Poora diagnostic + har error ka fix: **`docs/ANDROID_BUILD_TROUBLESHOOTING.md`**
 (`build.gradle` + `build.gradle.kts` dono, repos mode, SDK path, JDK 17+,
 dono build files, IDE squiggles).
 
+## Admin kaise banate hain?
+
+Firestore me `admins` collection ke andar ek document — **document ID = us
+user ka UID**:
+
+```
+admins / <user UID>
+  role: "admin"        (optional)
+  created_at: <now>    (optional)
+```
+
+App me **Menu → Staff → Verification queue** turant dikhne lagega (app ek baar
+restart karo). Doc delete = admin khatam. App se koi admin nahi ban sakta —
+rules me `write: if false` hai, ye jaan-boojh ke aisa hai.
+
+Poora step-by-step (UID nikalna, Console ke exact clicks, common galtiyan,
+local emulator, kaun-kaun admin hona chahiye): **`docs/ADMIN_SETUP.md`**.
+
 ## Logo / app icon
 
 **Source of truth:** `assets/branding/logo_source.png` — the artwork as
@@ -42,45 +60,6 @@ flutter clean && flutter run           # launcher caches mipmaps, so clean first
 New artwork? Overwrite `assets/branding/logo_source.png` and rerun. The script
 removes the white page by un-premultiplying it, so the ring keeps smooth edges
 instead of a pale halo.
-
-## Android build fail ho rahi hai?
-
-`android/build.gradle.kts` ka error message aksar distract karta hai — asli
-wajah neeche hoti hai. Ek command se check karo:
-
-```powershell
-python tools/check_android_setup.py
-```
-
-Poora diagnostic + har error ka fix: **`docs/ANDROID_BUILD_TROUBLESHOOTING.md`**
-(`build.gradle` + `build.gradle.kts` dono, repos mode, SDK path, JDK 17+,
-dono build files, IDE squiggles).
-
-## Logo / app icon
-
-**Mark:** solid ball + orange seam — do hi colours (teal `#006B5C`, orange
-`#FF6D00`), koi gradient nahi, koi letterform nahi. Isliye 24px favicon se
-1024px store icon tak same padhta hai. Geometry `tools/logo_mark.py` me hai,
-image file me nahi.
-
-| Kahan | Form |
-|---|---|
-| Launcher / iOS / web icon | Teal ki full-bleed tile + white ball |
-| Splash screen | Teal ball, transparent — app ke white canvas pe |
-| Vector (print, deck, store listing) | `docs/branding/crickethub-mark.svg`, `crickethub-tile.svg` |
-
-Sab icons regenerate karne ke liye:
-
-```bash
-python3 tools/make_icons.py          # report only: --check
-flutter clean && flutter run
-```
-
-`assets/branding/logo_source.png` (client ka original artwork) repo me safe
-hai. Usse wapas ship karna ho to `make_icons.py` me `USE_CUSTOM_ARTWORK = True`
-kar do — baaki sab waisa hi chalega.
-
-Random logo options dekhne ke liye `python3 tools/logo_lab.py`.
 
 ## Ship se pehle: CricAPI key check (2 second)
 
@@ -115,6 +94,71 @@ cp lib/firebase_options.example.dart lib/firebase_options.dart   # placeholder, 
 dart run tools/sync_firebase_options.dart                        # asli values google-services.json se
 ```
 
+
+## ⬜ Koi screen blank / white dikh rahi hai?
+
+Flutter me "white screen" ka matlab aksar ek **layout crash** hota hai, jo
+release build me bina koi error dikhaye screen ko khaali paint kar deta hai.
+Sabse common wajah: theme `ElevatedButton`/`OutlinedButton` ko
+`minimumSize: Size.fromHeight(52)` deta hai (yaani **infinite width**), aur
+`Row` apne children ko unbounded width deta hai — button infinity maangta hai
+aur layout abort ho jaata hai.
+
+```bash
+python3 tools/check_button_rows.py     # 0 = clean, 1 = violation
+```
+
+Fix call site par karo — button ko `Expanded(...)` / `Flexible(...)` me lapeto,
+**theme ko mat chhedo** (poori app ke full-width buttons usi par depend karte
+hain). Test me ise pakadne ke liye asli phone ka viewport chahiye
+(`411x914`), 800x600 default test surface par ye row banti hi nahi.
+
+## 🔴 Red screen: "There should be exactly one item with [DropdownButton]'s value"?
+
+Iska matlab: dropdown ka `value` **model object** hai (`Team`, `Ground`, `Umpire`…)
+jo uske items me nahi mila. Model classes me `==` nahi hota, aur Firestore ka
+stream har snapshot par **naye objects** banata hai — isliye state me rakha purana
+object list me maujood hone ke bawajood "nahi mila".
+
+```bash
+python3 tools/check_dropdown_values.py   # 0 = clean, 1 = violation
+```
+
+Fix: dropdown me **id** (`String`) rakho, model har frame list se resolve karo —
+ready-made pattern: `lib/widgets/team_dropdown.dart` (de-dupe, exclude, "team
+delete ho gayi" jaise cases bhi handle karta hai).
+
+## 🔎 Phone par kaunsa build chal raha hai? (2 second)
+
+"Fix ho gaya but phone par wahi purana dikh raha hai" — ye pakadne ke liye
+har fix ke saath ek stamp chhapta hai.
+
+**Menu screen ke sabse neeche** (debug build me) ek chhoti line:
+
+```
+build fix-5 · 2026-10-18 · over-strip v2
+```
+
+* ye line **dikh rahi hai** → phone sach me naya code chala raha hai, aur
+  problem abhi bhi khuli hai (mujhe batao);
+* ye line **nahi dikh rahi / purana stamp hai** → phone purana build chala raha
+  hai, fix install hi nahi hua.
+
+`flutter run` (debug) me hi dikhta hai — release build me sirf log me aata hai
+(`flutter logs` / `adb logcat` me `CricketHub build …`).
+
+Stamp `lib/core/build_info.dart` me hai; har device-visible fix ke saath badhta
+hai.
+
+**Scoring screen par bhi ek tell hai:** strip ka label hamesha over number
+dikhata hai —
+
+```
+THIS OVER (3)      ← live over, 3rd over
+OVER 2             ← teal, pichhla over (between overs)
+```
+
+Agar label bina number ka `THIS OVER` dikhe, to build purana hai.
 
 ## 🚨 Device pe black screen? Pehle ye padho
 
@@ -451,6 +495,13 @@ cd ../test && flutter test
 1. **`functions/index.js` is self-contained** — when merging into your Phase 2 file, remove the duplicate `requireUid` / `isoDate` / etc. helpers that exist in both files. Keep Phase 2's.
 2. **`GroundDetailScreen` and `BookingCheckoutScreen` expect route arguments.** Phase 2's route signature is `(name) => screen`. You may need to change registration to a builder that reads `ModalRoute.settings.arguments`.
 3. **The "Ground booking" menu link** is shown as a snippet, not as a fully rewritten `menu_screen.dart`. Edit yours directly.
+4. **Localization gate ki ek limit hai.** `tools/l10n_coverage.py --gate` sirf
+   seedha `Text('…')` / `label: '…'` pakadta hai. Ternary ke andar chhupi
+   English — `Text(busy ? 'Saving…' : 'Save')` — usme se nikal jaati thi
+   (umpire onboarding ka white-screen bug isi file me chhupa tha). Naya
+   `--strict` wo sab dikhata hai: **29 files, ~125 strings** abhi bhi English
+   hain. Wo backlog alag se clear karna hoga; tab tak hi/ta me ye lines
+   English dikhengi.
 
 ---
 

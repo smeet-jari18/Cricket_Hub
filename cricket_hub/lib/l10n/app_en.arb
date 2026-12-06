@@ -180,6 +180,17 @@
   "add_both_a_team_name_and": "Add both a team name and a city.",
   "add_ground": "Add ground",
   "add_photo": "Add photo",
+  "change_photo": "Change photo",
+  "enter_a_phone_number": "Enter a phone number",
+  "enter_your_name": "Enter your name",
+  "profile_submitted": "Profile submitted — an admin will verify it.",
+  "profile_submitted_photo_failed": "Profile submitted, but the photo could not be uploaded.",
+  "submit_for_verification": "Submit for verification",
+  "submitting": "Submitting…",
+  "continue_to_toss": "Continue to toss",
+  "no_teams_available": "No teams available",
+  "preparing_match": "Preparing match…",
+  "select_a_team": "Select a team",
   "add_to_calendar": "Add to calendar",
   "address": "Address",
   "admins_only": "Admins only",
@@ -346,8 +357,16 @@
   "opens": "Opens",
   "or_type_a_new_bowler": "Or type a new bowler",
   "over_complete_next_bowler": "Over complete! Next bowler",
+  "overNumberLabel": "OVER {number}",
+  "@overNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "overs_per_match": "Overs per match",
-  "pick_a_date": "PICK A DATE",
+    "pick_a_date": "PICK A DATE",
   "pick_a_window": "PICK A WINDOW",
   "price_breakdown": "PRICE BREAKDOWN",
   "pts": "PTS",
@@ -408,7 +427,14 @@
   "target": "TARGET",
   "team": "TEAM",
   "teams": "TEAMS",
-  "this_over": "THIS OVER",
+  "this_over_number": "THIS OVER ({number})",
+  "@this_over_number": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "today": "TODAY",
   "total_net_payout": "TOTAL NET PAYOUT",
   "total_runs": "TOTAL RUNS",
